@@ -11,15 +11,33 @@ import { FindTaskQueryDto } from './dto/find-task-query.dto.js'
 export class TaskService {
   constructor(private readonly prisma: PrismaClient) {}
 
-  findAll(query?: FindTaskQueryDto) {
-    const { title, completed } = query || {}
+  async findAll(query?: FindTaskQueryDto) {
+    const { title, completed, sort = 'asc', page = 1, limit = 10 } = query || {}
 
-    return this.prisma.task.findMany({
-      where: {
-        ...(completed !== undefined ? { completed } : {}),
-        ...(title !== undefined ? { title: { contains: title } } : {}),
+    const where = {
+      ...(completed !== undefined ? { completed } : {}),
+      ...(title !== undefined ? { title: { contains: title } } : {})
+    }
+
+    const [items, total] = await Promise.all([
+      this.prisma.task.findMany({
+        where,
+        orderBy: [{ title: sort }, { id: 'asc' }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.task.count({ where }),
+    ])
+
+    return {
+      items,
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
       },
-    })
+    }
   }
 
   async findOne(id: string) {
