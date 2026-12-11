@@ -16,7 +16,7 @@ export class TaskService {
 
     const where = {
       ...(completed !== undefined ? { completed } : {}),
-      ...(title !== undefined ? { title: { contains: title } } : {})
+      ...(title !== undefined ? { title: { contains: title } } : {}),
     }
 
     const [items, total] = await Promise.all([

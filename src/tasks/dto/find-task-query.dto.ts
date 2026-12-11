@@ -1,7 +1,17 @@
-import { IsString, Matches, IsBoolean, ValidateIf, IsIn, IsInt, Min, Max } from 'class-validator'
-import {Transform, TransformFnParams} from 'class-transformer'
+import {
+  IsString,
+  Matches,
+  IsBoolean,
+  ValidateIf,
+  IsIn,
+  IsInt,
+  Min,
+  Max,
+} from 'class-validator'
+import { Transform, TransformFnParams } from 'class-transformer'
 
-const transformQueryToInt = ({ value }: TransformFnParams): number | unknown => typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value
+const transformQueryToInt = ({ value }: TransformFnParams): number | unknown =>
+  typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value
 
 export class FindTaskQueryDto {
   @ValidateIf((_dto, value) => value !== undefined)
